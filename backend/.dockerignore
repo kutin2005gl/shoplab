@@ -1,0 +1,9 @@
+# .dockerignore — những thứ KHÔNG được copy vào image khi chạy "COPY . ." trong Dockerfile.
+# venv của máy bạn (Windows) vừa nặng vừa không chạy được trong Linux; image đã tự cài thư viện.
+venv/
+.venv/
+__pycache__/
+*.pyc
+# Không bao giờ đưa file bí mật vào image.
+.env
+.env.*
