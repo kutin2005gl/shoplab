@@ -1,0 +1,3 @@
+# Script bash phải dùng xuống dòng kiểu Linux (LF). Nếu Git trên Windows đổi sang CRLF
+# thì bash báo lỗi "$'\r': command not found".
+*.sh text eol=lf
