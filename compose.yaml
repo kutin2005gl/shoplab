@@ -1,6 +1,6 @@
 # compose.yaml — mô tả các container (service) của ShopLab.
-# PR-003: mới có một service là database của bản Secure.
-# Các PR sau sẽ thêm api-secure, frontend... vào cùng file này.
+# PR-003: database của bản Secure. PR-009: thêm api-secure (Django).
+# Các PR sau sẽ thêm frontend... vào cùng file này.
 
 name: shoplab
 
@@ -26,6 +26,31 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
+    restart: unless-stopped
+
+  api-secure:
+    # Build image từ backend/Dockerfile (PR-004).
+    build: ./backend
+    # Bản runserver để code là profile dev. Profile secure sẽ dùng gunicorn (PR-067).
+    profiles: ["dev"]
+    env_file: .env.secure
+    environment:
+      # Chọn variant Secure bằng settings (luật kiến trúc 5), không dùng if/else trong code.
+      DJANGO_SETTINGS_MODULE: config.settings.secure
+      # Ghi đè POSTGRES_HOST trong .env.secure (giá trị đó dùng khi chạy Django ngoài Docker).
+      # Trong mạng của compose, container gọi container khác bằng TÊN SERVICE.
+      POSTGRES_HOST: db-secure
+    ports:
+      # Bên máy bạn chỉ mở 127.0.0.1:8000 (D-014), không mở ra mạng LAN.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Bind mount: thư mục backend/ trên máy bạn hiện ra ở /app trong container.
+      # Sửa code là runserver tự nạp lại, không phải build lại image.
+      - ./backend:/app
+    depends_on:
+      # Chỉ khởi động api-secure khi healthcheck của db-secure đã báo "healthy".
+      db-secure:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

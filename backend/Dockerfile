@@ -22,5 +22,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # để sửa code không làm mất cache của bước pip install ở trên.
 COPY . .
 
-# Lệnh mặc định tạm: in phiên bản Python. PR-009 sẽ đổi thành lệnh chạy server.
-CMD ["python", "--version"]
+# Cổng server lắng nghe bên trong container (compose nối ra 127.0.0.1:8000 của máy bạn).
+EXPOSE 8000
+
+# Lệnh mặc định (PR-009): server dev của Django. Chỉ dùng để code, PR-067 đổi sang gunicorn.
+# 0.0.0.0 ở đây là "mọi card mạng BÊN TRONG container". Nếu để 127.0.0.1 thì Docker
+# không chuyển request từ máy bạn vào được. Phía máy bạn vẫn chỉ mở 127.0.0.1 (xem compose.yaml).
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
